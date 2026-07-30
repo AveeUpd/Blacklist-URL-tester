@@ -1,0 +1,4 @@
+# Sample demo entries - replace with real OpenPhish feed export
+paypa1-secure-login.com
+verify-account-appleid.com
+badsite.com

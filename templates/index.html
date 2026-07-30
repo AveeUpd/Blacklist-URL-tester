@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>URL Safety Scanner</title>
+<style>
+  :root {
+    --bg: #1B2436;
+    --panel: #141C2B;
+    --border: #2A3548;
+    --text: #E7ECF3;
+    --muted: #8792A6;
+    --safe: #3FBF8F;
+    --suspicious: #E8A33D;
+    --dangerous: #E8555A;
+    --accent: #5B8CFF;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .scanner {
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 24px;
+    margin: 0 0 20px 0;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  #urlInput {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    color: var(--text);
+    font-size: 14px;
+    padding: 12px;
+  }
+
+  #urlInput::placeholder {
+    color: var(--muted);
+  }
+
+  button#scanBtn {
+    width: 100%;
+    margin-top: 12px;
+    background: var(--accent);
+    color: #0B111C;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  button#scanBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .result {
+    margin-top: 16px;
+    text-align: left;
+    display: none;
+  }
+
+  .result.visible {
+    display: block;
+  }
+
+  .verdict-row {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .verdict-row.Safe {
+    background: rgba(63, 191, 143, 0.15);
+    color: var(--safe);
+  }
+
+  .verdict-row.Suspicious {
+    background: rgba(232, 163, 61, 0.15);
+    color: var(--suspicious);
+  }
+
+  .verdict-row.Dangerous {
+    background: rgba(232, 85, 90, 0.15);
+    color: var(--dangerous);
+  }
+
+  .verdict-row.Error {
+    background: rgba(135, 146, 166, 0.15);
+    color: var(--muted);
+  }
+
+  .log {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+ 
+  .hint button {
+    background: none;
+    border: none;
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0;
+  }
+</style>
+</head>
+<body>
+
+  <div class="scanner">
+    <h1>URL Safety Scanner</h1>
+    <div class="panel">
+      <input
+        type="text"
+        id="urlInput"
+        placeholder="paste a url to check, e.g. https://example.com/login"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button id="scanBtn" onclick="runScan()">Run scan</button>
+
+      <div class="hint">
+        try: <button data-sample="https://paypa1-secure-login.com/verify">a sample phishing URL</button>
+        &nbsp;·&nbsp;
+        <button data-sample="https://www.wikipedia.org">a clean URL</button>
+      </div>
+
+      
+      <div class="result" id="resultBox">
+        <div class="verdict-row" id="verdictRow">
+          <span id="verdictText">—</span>
+        </div>
+        <div class="log" id="logLines"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  async function runScan() {
+    const input = document.getElementById('urlInput');
+    const url = input.value.trim();
+    const btn = document.getElementById('scanBtn');
+    const resultBox = document.getElementById('resultBox');
+    const verdictRow = document.getElementById('verdictRow');
+    const verdictText = document.getElementById('verdictText');
+    const logLines = document.getElementById('logLines');
+
+    if (!url) {
+      input.focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Scanning...';
+    resultBox.classList.remove('visible');
+
+    try {
+      const response = await fetch('/api/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+
+      const data = await response.json();
+
+      verdictRow.className = 'verdict-row ' + data.verdict;
+      verdictText.textContent = data.verdict;
+
+      logLines.innerHTML = '';
+      (data.reasons || []).forEach(reason => {
+        const line = document.createElement('div');
+        line.textContent = '- ' + reason;
+        logLines.appendChild(line);
+      });
+
+      resultBox.classList.add('visible');
+    } catch (err) {
+      verdictRow.className = 'verdict-row Error';
+      verdictText.textContent = 'Error';
+      logLines.innerHTML = '<div>Could not reach the scanner backend.</div>';
+      resultBox.classList.add('visible');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Run scan';
+    }
+  }
+
+   document.getElementById('urlInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') runScan();
+  });
+ 
+  document.querySelectorAll('[data-sample]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.getElementById('urlInput').value = btn.getAttribute('data-sample');
+      runScan();
+    });
+  });
+</script>
+ 
+</body>
+</html>
+ 

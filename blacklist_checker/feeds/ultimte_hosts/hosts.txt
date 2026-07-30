@@ -1,0 +1,2 @@
+0.0.0.0 free-giftcard-claim.net
+0.0.0.0 login-microsoftsecure.com
