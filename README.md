@@ -146,5 +146,5 @@ This project is licensed under the MIT License — feel free to use and adapt it
 GitHub: [@AveeUpd](https://github.com/AveeUpd)
 
 **Devika** — B.Tech Computer Science, PMEC Berhampur
-GitHub: .[.@DevikaMOON].
-.(https://github.com/DEVIKA MOON).
+GitHub: .[.@DevikaM00N].
+.(https://github.com/DevikaM00N).
