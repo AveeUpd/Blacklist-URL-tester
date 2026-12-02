@@ -144,3 +144,7 @@ This project is licensed under the MIT License — feel free to use and adapt it
 
 **Avi** — B.Tech Computer Science, VIT Vellore
 GitHub: [@AveeUpd](https://github.com/AveeUpd)
+
+**Devika** — B.Tech Computer Science, PMEC Berhampur
+GitHub: .[.@DevikaMOON].
+.(https://github.com/DEVIKA MOON).
